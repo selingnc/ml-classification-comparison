@@ -1,0 +1,15 @@
+setwd("C:/Users/guncs/OneDrive/Documents/ml-classification-comparison")
+source("scripts/02clean.R")
+library(randomForest)
+set.seed(123)
+n <- nrow(telco_clean)
+train_idx <- sample(seq_len(n), size = floor(0.8 * n))
+train_data <- telco_clean[train_idx, ]
+test_data  <- telco_clean[-train_idx, ]
+set.seed(123)
+rf_model <- randomForest(Churn ~ ., data = train_data, ntree = 300)
+rf_pred <- predict(rf_model, newdata = test_data)
+rf_conf_mat <- table(Predicted = rf_pred, Actual = test_data$Churn)
+print(rf_conf_mat)
+rf_accuracy <- mean(rf_pred == test_data$Churn)
+cat("Random Forest Test Accuracy:", round(rf_accuracy, 4), "\n")
