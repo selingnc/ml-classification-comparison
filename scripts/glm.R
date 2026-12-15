@@ -1,0 +1,15 @@
+setwd("C:/Users/guncs/OneDrive/Documents/ml-classification-comparison")
+source("scripts/02clean.R")
+set.seed(123)
+n <- nrow(telco_clean)
+train_idx <- sample(seq_len(n), size = floor(0.8 * n))
+train_data <- telco_clean[train_idx, ]
+test_data  <- telco_clean[-train_idx, ]
+glm_model <- glm(Churn ~ ., data = train_data, family = binomial)
+summary(glm_model)
+pred_probs <- predict(glm_model, newdata = test_data, type = "response")
+pred_class <- factor(ifelse(pred_probs >= 0.5, "Yes", "No"), levels =c("No", "Yes"))
+conf_mat <- table(Predicted = pred_class, Actual = test_data$Churn)
+print (conf_mat)
+accuracy <- mean(pred_class == test_data$Churn)
+cat("Test Accuracy:", round(accuracy, 4), "\n")
